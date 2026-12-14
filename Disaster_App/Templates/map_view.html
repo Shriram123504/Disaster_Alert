@@ -1,0 +1,1385 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Alert | Live Map</title>
+
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome & Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        /* =========================================================
+           Theme Variables (Synced with 3D Earth View)
+           ========================================================= */
+        :root {
+            --bg-body: #f4f4f5;
+            --bg-nav: #ffffff;
+            --bg-sidebar: #fafafa;
+            --bg-surface: #f4f4f5;
+            --bg-card: #ffffff;
+            --border-color: #e4e4e7;
+            --text-primary: #09090b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+            --accent: #dc2626;
+            --accent-hover: #b91c1c;
+            --safe-color: #16a34a;
+            --safe-bg: #f0fdf4;
+            --safe-border: #bbf7d0;
+            --btn-primary-bg: #18181b;
+            --btn-primary-text: #ffffff;
+            --btn-primary-hover: #27272a;
+        }
+
+        body.dark-mode {
+            --bg-body: #1a1d24;
+            --bg-nav: #21252e;
+            --bg-sidebar: #1e222a;
+            --bg-surface: #2a2f3a;
+            --bg-card: #252a34;
+            --border-color: #353b48;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --safe-color: #4ade80;
+            --safe-bg: rgba(34, 197, 94, 0.12);
+            --safe-border: rgba(74, 222, 128, 0.3);
+            --btn-primary-bg: #f1f5f9;
+            --btn-primary-text: #1a1d24;
+            --btn-primary-hover: #e2e8f0;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* =========================================================
+           Top Navigation & Control Bar (Matched to 3D Earth View)
+           ========================================================= */
+        .top-bar {
+            background-color: var(--bg-nav);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .back-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .back-link:hover {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .page-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-indicator {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #status {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        /* Radius Input */
+        .radius-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .radius-box label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        #radius-input {
+            width: 64px;
+            padding: 3px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-nav);
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+        }
+
+        #radius-input:focus {
+            border-color: var(--text-secondary);
+        }
+
+        /* Matched Action Buttons */
+        .btn-pro {
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-nav);
+            color: var(--text-primary);
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-pro:hover {
+            background-color: var(--bg-surface);
+        }
+
+        .btn-pro-primary {
+            background-color: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border-color: var(--btn-primary-bg);
+            font-weight: 600;
+        }
+
+        .btn-pro-primary:hover {
+            background-color: var(--btn-primary-hover);
+            color: var(--btn-primary-text);
+        }
+
+        .btn-pro-danger {
+            background-color: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            font-weight: 600;
+        }
+
+        .btn-pro-danger:hover {
+            background-color: var(--accent-hover);
+            color: #ffffff;
+        }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        /* =========================================================
+           Main Content Area (Map + Sidebar)
+           ========================================================= */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        #map {
+            flex: 1;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Disaster Feed Sidebar */
+        .sidebar {
+            width: 350px;
+            background-color: var(--bg-sidebar);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-nav);
+        }
+
+        .sidebar-header h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        #disaster-list {
+            padding: 14px 16px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Individual Disaster Alert Cards */
+        .alert-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent);
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            font-size: 0.83rem;
+            cursor: pointer;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .alert-card:hover {
+            border-color: var(--text-muted);
+            border-left-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .alert-card.safe {
+            background-color: var(--safe-bg);
+            border-color: var(--safe-border);
+            border-left: 3px solid var(--safe-color);
+            color: var(--safe-color);
+            cursor: default;
+        }
+
+        .alert-card.safe:hover {
+            transform: none;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+        }
+
+        .alert-card.safe .alert-title {
+            color: var(--safe-color);
+        }
+
+        .alert-desc {
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .alert-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .scan-msg {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+        }
+
+        /* Current and Past Main Tabs */
+        .alert-main-tabs {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .alert-tab {
+            flex: 1;
+            padding: 9px 5px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .alert-tab.active {
+            background: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border-color: var(--btn-primary-bg);
+        }
+
+        /* Disaster Category Filters */
+        .disaster-filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .filter-tab {
+            padding: 6px 9px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+
+        .filter-tab.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .alert-category {
+            display: inline-block;
+            padding: 3px 7px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            margin-bottom: 7px;
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+        }
+
+        .alert-category.critical {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .alert-category.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .alert-category.info {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        body.dark-mode .alert-category.critical {
+            background: #451a1a;
+            color: #fca5a5;
+        }
+
+        body.dark-mode .alert-category.warning {
+            background: #422d12;
+            color: #fcd34d;
+        }
+
+        body.dark-mode .alert-category.info {
+            background: #172554;
+            color: #93c5fd;
+        }
+
+        /* =========================================================
+           Responsive Layout
+           ========================================================= */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: 260px;
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Control Bar (Matched to 3D Earth View) -->
+    <div class="top-bar">
+        <div class="brand-section">
+            <a href="{% url 'home' %}" class="back-link" title="Back to Dashboard">
+                <i class="fa-solid fa-arrow-left"></i> Dashboard
+            </a>
+            <div class="page-title">
+                <span class="brand-indicator"></span>
+                Live Disaster Map
+            </div>
+        </div>
+
+        <div class="controls-group">
+            <span id="status">Loading saved location...</span>
+
+            <!-- Search Radius Control -->
+            <div class="radius-box">
+                <label for="radius-input">Radius (km)</label>
+                <input
+                    type="number"
+                    id="radius-input"
+                    value="{{ saved_radius|default:100 }}"
+                    min="10"
+                    max="2000"
+                    step="10"
+                    onchange="updateRadius()"
+                >
+            </div>
+
+            <!-- User Action Buttons -->
+            <button id="locate-btn" class="btn-pro" type="button" onclick="getLiveLocation()">
+                <i class="fa-solid fa-location-crosshairs"></i> Locate Me
+            </button>
+            <button id="check-btn" class="btn-pro btn-pro-danger" type="button" onclick="checkDisasters()">
+                <i class="fa-solid fa-radar"></i> Scan Area
+            </button>
+            <button id="save-btn" class="btn-pro btn-pro-primary" type="button" onclick="savePermanentLocation()">
+                <i class="fa-regular fa-floppy-disk"></i> Save Location
+            </button>
+            <button id="demo-btn" class="btn-pro" type="button" onclick="triggerDemoDisaster()">
+                <i class="fa-solid fa-flask"></i> Demo Alert
+            </button>
+
+            <!-- Theme Toggle -->
+            <button id="themeToggle" class="btn-pro btn-icon" type="button" aria-label="Toggle Dark Mode" title="Toggle Theme">
+                <i id="themeIcon" class="fa-regular fa-moon"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Map & Alert Sidebar Container -->
+    <div class="main-container">
+        <div id="map"></div>
+
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3 id="sidebar-title">
+                    Nearby Disaster Alerts
+                </h3>
+
+                <!-- Current / Past Tabs -->
+                <div class="alert-main-tabs">
+                    <button class="alert-tab active" type="button"
+                            onclick="switchAlertPeriod('current', this)">
+                        <i class="fa-solid fa-bell"></i>
+                        Current Alerts
+                    </button>
+
+                    <button class="alert-tab" type="button"
+                            onclick="switchAlertPeriod('past', this)">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        Past Alerts
+                    </button>
+                </div>
+
+                <!-- Disaster Category Tabs -->
+                <div class="disaster-filter-tabs">
+                    <button class="filter-tab active" type="button"
+                            onclick="filterDisaster('all', this)">
+                        All
+                    </button>
+
+                    <button class="filter-tab" type="button"
+                            onclick="filterDisaster('earthquake', this)">
+                        Earthquake
+                    </button>
+
+                    <button class="filter-tab" type="button"
+                            onclick="filterDisaster('flood', this)">
+                        Flood
+                    </button>
+
+                    <button class="filter-tab" type="button"
+                            onclick="filterDisaster('storm', this)">
+                        Storm
+                    </button>
+
+                    <button class="filter-tab" type="button"
+                            onclick="filterDisaster('heavy_rain', this)">
+                        Heavy Rain
+                    </button>
+
+                    <button class="filter-tab" type="button"
+                            onclick="filterDisaster('other', this)">
+                        Other
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alert List -->
+            <div id="disaster-list">
+                <p class="scan-msg">Loading disaster alerts...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet Map Library -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Hidden CSRF token holder -->
+    <div id="csrf-token-holder" hidden>{% csrf_token %}</div>
+
+<script>
+/* =========================================================
+0. Dark / Light Mode Sync
+   ========================================================= */
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+const body = document.body;
+
+if (localStorage.getItem('theme') === 'dark') {
+    body.classList.add('dark-mode');
+    if (themeIcon) themeIcon.classList.replace('fa-moon', 'fa-sun');
+}
+
+if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+        if (body.classList.contains('dark-mode')) {
+            body.classList.remove('dark-mode');
+            if (themeIcon) themeIcon.classList.replace('fa-sun', 'fa-moon');
+            localStorage.setItem('theme', 'light');
+        } else {
+            body.classList.add('dark-mode');
+            if (themeIcon) themeIcon.classList.replace('fa-moon', 'fa-sun');
+            localStorage.setItem('theme', 'dark');
+        }
+    });
+}
+
+
+/* =========================================================
+1. Map Initialization & State Variables
+   ========================================================= */
+let selectedLat = parseFloat("{{ saved_lat|default:19.7515 }}");
+let selectedLng = parseFloat("{{ saved_lng|default:75.7139 }}");
+
+if (!Number.isFinite(selectedLat)) selectedLat = 19.7515;
+if (!Number.isFinite(selectedLng)) selectedLng = 75.7139;
+
+const map = L.map('map').setView([selectedLat, selectedLng], 8);
+
+L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    maxZoom: 20,
+    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+    attribution: '&copy; Google Maps'
+}).addTo(map);
+
+let userMarker = null;
+let searchRadiusCircle = null;
+const disasterLayer = L.layerGroup().addTo(map);
+
+const AUTO_SCAN_INTERVAL_MS = 5 * 60 * 1000;
+let scanInProgress = false;
+let lastScanCompletedAt = 0;
+
+
+/* =========================================================
+   DISASTER ALERT TAB SYSTEM
+   ========================================================= */
+let currentDisasters = [];
+let pastDisasters = [];
+
+let activeAlertPeriod = 'current';
+let activeDisasterType = 'all';
+
+function getDisasterCategory(type) {
+    const value = String(type || '').toLowerCase();
+
+    if (value.includes('earthquake')) return 'earthquake';
+    if (value.includes('flood')) return 'flood';
+    if (
+        value.includes('storm') ||
+        value.includes('cyclone') ||
+        value.includes('hurricane')
+    ) return 'storm';
+    if (
+        value.includes('rain') ||
+        value.includes('precipitation')
+    ) return 'heavy_rain';
+
+    return 'other';
+}
+
+function switchAlertPeriod(period, button) {
+    activeAlertPeriod = period;
+
+    document.querySelectorAll('.alert-tab')
+        .forEach(tab => tab.classList.remove('active'));
+
+    button.classList.add('active');
+
+    renderAlertList();
+}
+
+function filterDisaster(category, button) {
+    activeDisasterType = category;
+
+    document.querySelectorAll('.filter-tab')
+        .forEach(tab => tab.classList.remove('active'));
+
+    button.classList.add('active');
+
+    renderAlertList();
+}
+
+async function loadPastDisasters() {
+    try {
+        const response = await fetch('/disaster-history/', {
+            method: 'GET',
+            credentials: 'same-origin'
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== 'success') {
+            throw new Error(data.message || 'History loading failed');
+        }
+
+        pastDisasters = data.alerts || [];
+        renderAlertList();
+    } catch (error) {
+        console.error('Past alerts error:', error);
+
+        const list = document.getElementById('disaster-list');
+        if (activeAlertPeriod === 'past' && list) {
+            list.textContent = 'Unable to load past disaster alerts.';
+        }
+    }
+}
+
+function renderAlertList() {
+    const list = document.getElementById('disaster-list');
+    if (!list) return;
+
+    let alerts = activeAlertPeriod === 'current'
+        ? currentDisasters
+        : pastDisasters;
+
+    if (activeAlertPeriod === 'past') {
+        const currentKeys = new Set(
+            currentDisasters.map(d =>
+                `${Number(d.lat).toFixed(3)}|${Number(d.lng).toFixed(3)}`
+            )
+        );
+
+        alerts = alerts.filter(d => {
+            const lat = Number(d.lat);
+            const lng = Number(d.lng);
+
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                return true;
+            }
+
+            const key = `${lat.toFixed(3)}|${lng.toFixed(3)}`;
+            return !currentKeys.has(key);
+        });
+    }
+
+    if (activeDisasterType !== 'all') {
+        alerts = alerts.filter(d =>
+            getDisasterCategory(d.type) === activeDisasterType
+        );
+    }
+
+    list.replaceChildren();
+
+    if (!alerts.length) {
+        const empty = document.createElement('div');
+        empty.className = 'alert-card safe';
+
+        const title = document.createElement('div');
+        title.className = 'alert-title';
+        title.textContent = 'No Alerts Found';
+
+        const description = document.createElement('div');
+        description.className = 'alert-desc';
+        description.textContent =
+            activeAlertPeriod === 'current'
+                ? 'No matching current disasters detected.'
+                : 'No matching past disaster records found.';
+
+        empty.append(title, description);
+        list.appendChild(empty);
+        return;
+    }
+
+    alerts.forEach(disaster => {
+        const category = getDisasterCategory(disaster.type);
+
+        const card = document.createElement('div');
+        card.className = 'alert-card';
+
+        const categoryBadge = document.createElement('span');
+        categoryBadge.className =
+            'alert-category ' +
+            (category === 'earthquake' ||
+             category === 'flood' ||
+             category === 'storm'
+                ? 'critical'
+                : category === 'heavy_rain'
+                    ? 'warning'
+                    : 'info');
+
+        categoryBadge.textContent = category.replace('_', ' ').toUpperCase();
+
+        const title = document.createElement('div');
+        title.className = 'alert-title';
+        title.textContent = disaster.type || 'Unknown Disaster';
+
+        const description = document.createElement('div');
+        description.className = 'alert-desc';
+        description.textContent = disaster.title || 'Unknown Location';
+
+        const date = document.createElement('span');
+        date.className = 'alert-date';
+        date.textContent = displayDate(disaster.date);
+
+        const period = document.createElement('span');
+        period.className = 'alert-date';
+        period.textContent =
+            activeAlertPeriod === 'current'
+                ? 'Current Alert'
+                : 'Saved History';
+
+        card.append(categoryBadge, title, description, date, period);
+
+        card.addEventListener('click', () => {
+            const lat = Number(disaster.lat);
+            const lng = Number(disaster.lng);
+
+            if (validCoordinates(lat, lng)) {
+                map.setView([lat, lng], 9);
+
+                if (disaster._marker) {
+                    disaster._marker.openPopup();
+                } else {
+                    L.popup()
+                        .setLatLng([lat, lng])
+                        .setContent(
+                            `<b>${escapeHTML(disaster.type)}</b><br>${escapeHTML(disaster.title)}`
+                        )
+                        .openOn(map);
+                }
+            }
+        });
+
+        list.appendChild(card);
+    });
+}
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+}
+
+
+/* =========================================================
+2. CSRF / Status Helpers
+   ========================================================= */
+function getCookie(name) {
+    const cookieString = document.cookie || '';
+    const cookies = cookieString.split(';');
+
+    for (const cookie of cookies) {
+        const trimmed = cookie.trim();
+        if (trimmed.startsWith(name + '=')) {
+            return decodeURIComponent(trimmed.substring(name.length + 1));
+        }
+    }
+    return null;
+}
+
+function getCsrfToken() {
+    const tokenInput = document.querySelector(
+        '#csrf-token-holder input[name="csrfmiddlewaretoken"]'
+    ) || document.querySelector('input[name="csrfmiddlewaretoken"]');
+
+    return (tokenInput && tokenInput.value) || getCookie('csrftoken');
+}
+
+function setStatus(message, color = '') {
+    const statusText = document.getElementById('status');
+    if (!statusText) return;
+    statusText.textContent = message;
+    statusText.style.color = color;
+}
+
+
+/* =========================================================
+3. Helper Functions
+   ========================================================= */
+function getRadiusKm() {
+    const radiusInput = document.getElementById('radius-input');
+    const val = radiusInput ? parseInt(radiusInput.value, 10) : 100;
+    return (Number.isFinite(val) && val > 0) ? val : 100;
+}
+
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) *
+              Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+function validCoordinates(lat, lng) {
+    return Number.isFinite(lat) && Number.isFinite(lng) &&
+           lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+}
+
+function displayDate(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? String(value || 'Date unavailable') : date.toLocaleString();
+}
+
+function getEonetPoint(geometry) {
+    if (!geometry || !Array.isArray(geometry.coordinates)) return null;
+
+    const coords = geometry.coordinates;
+
+    if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+        return { lng: coords[0], lat: coords[1] };
+    }
+
+    const outerRing = Array.isArray(coords[0]) ? coords[0] : null;
+    if (!outerRing) return null;
+
+    const validPoints = outerRing.filter(point =>
+        Array.isArray(point) &&
+        typeof point[0] === 'number' &&
+        typeof point[1] === 'number'
+    );
+
+    if (!validPoints.length) return null;
+
+    const totals = validPoints.reduce((acc, point) => {
+        acc.lng += point[0];
+        acc.lat += point[1];
+        return acc;
+    }, { lng: 0, lat: 0 });
+
+    return {
+        lng: totals.lng / validPoints.length,
+        lat: totals.lat / validPoints.length
+    };
+}
+
+
+/* =========================================================
+4. Send Detection Results to Django
+   ========================================================= */
+async function sendDetectedDisasters(disasterList, radiusKm) {
+    if (!Array.isArray(disasterList) || disasterList.length === 0) {
+        return { status: 'no_disasters', notifications_sent: 0 };
+    }
+
+    const csrfToken = getCsrfToken();
+    if (!csrfToken) {
+        throw new Error('CSRF token not found. Add the csrf-token-holder div before this script.');
+    }
+
+    const response = await fetch('/send-alert/', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({
+            disasters: disasterList,
+            radius: radiusKm
+        })
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+        throw new Error('Server did not return JSON. Your login session may have expired, or the endpoint redirected.');
+    }
+
+    const result = await response.json();
+
+    if (!response.ok || result.status !== 'success') {
+        throw new Error(result.message || `Alert endpoint failed (${response.status})`);
+    }
+
+    return result;
+}
+
+
+/* =========================================================
+5. Map & Location Controls
+   ========================================================= */
+function updateRadius() {
+    const radiusKm = getRadiusKm();
+    const sidebarTitle = document.getElementById('sidebar-title');
+    if (sidebarTitle) {
+        sidebarTitle.textContent = `Nearby Disasters (within ${radiusKm} km)`;
+    }
+
+    if (searchRadiusCircle) {
+        searchRadiusCircle.setRadius(radiusKm * 1000);
+    }
+
+    checkDisasters();
+}
+
+function setSelectedLocation(lat, lng, zoomLevel = null) {
+    if (!validCoordinates(lat, lng)) {
+        setStatus('Invalid map coordinates.', '#dc2626');
+        return;
+    }
+
+    selectedLat = lat;
+    selectedLng = lng;
+
+    setStatus(`Selected: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+
+    if (userMarker) map.removeLayer(userMarker);
+    if (searchRadiusCircle) map.removeLayer(searchRadiusCircle);
+
+    userMarker = L.marker([lat, lng], { draggable: true })
+        .addTo(map)
+        .bindPopup('<b>Selected Location</b><br>Drag me or click the map to change.');
+
+    searchRadiusCircle = L.circle([lat, lng], {
+        radius: getRadiusKm() * 1000,
+        color: '#2563eb',
+        fillOpacity: 0.08,
+        weight: 1.5
+    }).addTo(map);
+
+    userMarker.on('dragend', function (event) {
+        const position = event.target.getLatLng();
+        setSelectedLocation(position.lat, position.lng);
+        checkDisasters();
+    });
+
+    if (zoomLevel) {
+        map.setView([lat, lng], zoomLevel);
+    }
+}
+
+map.on('click', function (event) {
+    setSelectedLocation(event.latlng.lat, event.latlng.lng);
+    checkDisasters();
+});
+
+function getLiveLocation() {
+    if (!navigator.geolocation) {
+        setStatus('Geolocation is not supported by this browser.', '#dc2626');
+        return;
+    }
+
+    setStatus('Getting your current location...');
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            setSelectedLocation(
+                position.coords.latitude,
+                position.coords.longitude,
+                9
+            );
+            checkDisasters();
+        },
+        (error) => {
+            console.error('Geolocation error:', error);
+            setStatus('Location permission denied or unavailable. Click the map to select a location.', '#dc2626');
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    );
+}
+
+
+/* =========================================================
+6. Automatic Disaster Scanning
+   ========================================================= */
+async function checkDisasters() {
+    if (scanInProgress) {
+        return;
+    }
+
+    if (!validCoordinates(selectedLat, selectedLng)) {
+        setStatus('Choose a valid location before scanning.', '#dc2626');
+        return;
+    }
+
+    scanInProgress = true;
+
+    const radiusKm = getRadiusKm();
+    const listDiv = document.getElementById('disaster-list');
+    const sidebarTitle = document.getElementById('sidebar-title');
+
+    if (sidebarTitle) {
+        sidebarTitle.textContent = `Nearby Disasters (within ${radiusKm} km)`;
+    }
+    if (listDiv) {
+        listDiv.textContent = 'Scanning for nearby disasters...';
+    }
+    disasterLayer.clearLayers();
+
+    const foundDisasters = [];
+    const seenEvents = new Set();
+    const sourceErrors = [];
+
+    function addUniqueDisaster(disaster, uniqueKey) {
+        if (!validCoordinates(disaster.lat, disaster.lng)) return;
+        if (seenEvents.has(uniqueKey)) return;
+        seenEvents.add(uniqueKey);
+        foundDisasters.push(disaster);
+    }
+
+    try {
+        try {
+            const endDate = new Date();
+            const startDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+            const params = new URLSearchParams({
+                format: 'geojson',
+                latitude: String(selectedLat),
+                longitude: String(selectedLng),
+                maxradiuskm: String(radiusKm),
+                starttime: startDate.toISOString(),
+                endtime: endDate.toISOString(),
+                limit: '100',
+                orderby: 'time'
+            });
+
+            const usgsResponse = await fetch(
+                `https://earthquake.usgs.gov/fdsnws/event/1/query?${params.toString()}`
+            );
+            if (!usgsResponse.ok) {
+                throw new Error(`USGS request failed: HTTP ${usgsResponse.status}`);
+            }
+
+            const usgsData = await usgsResponse.json();
+            const features = Array.isArray(usgsData.features) ? usgsData.features : [];
+
+            features.forEach(event => {
+                const coordinates = event.geometry?.coordinates;
+                if (!Array.isArray(coordinates) || coordinates.length < 2) return;
+
+                const lng = Number(coordinates[0]);
+                const lat = Number(coordinates[1]);
+                if (!validCoordinates(lat, lng)) return;
+
+                const distance = getDistanceKm(selectedLat, selectedLng, lat, lng);
+                if (distance > radiusKm) return;
+
+                const properties = event.properties || {};
+                const magnitude = Number.isFinite(properties.mag)
+                    ? properties.mag.toFixed(1)
+                    : 'Unknown';
+                const eventDate = properties.time
+                    ? new Date(properties.time).toISOString()
+                    : 'Unknown date';
+
+                addUniqueDisaster({
+                    type: `Earthquake (Mag ${magnitude})`,
+                    title: properties.place || 'Unknown earthquake location',
+                    date: eventDate,
+                    lat: lat,
+                    lng: lng,
+                    source: 'USGS',
+                    source_id: event.id || ''
+                }, `USGS:${event.id || `${lat.toFixed(4)}:${lng.toFixed(4)}:${eventDate}`}`);
+            });
+        } catch (usgsError) {
+            console.error('USGS scan failed:', usgsError);
+            sourceErrors.push('USGS earthquake data unavailable');
+        }
+
+        try {
+            const nasaResponse = await fetch(
+                'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=100&days=30'
+            );
+            if (!nasaResponse.ok) {
+                throw new Error(`NASA EONET request failed: HTTP ${nasaResponse.status}`);
+            }
+
+            const nasaData = await nasaResponse.json();
+            const events = Array.isArray(nasaData.events) ? nasaData.events : [];
+
+            events.forEach(event => {
+                const geometries = Array.isArray(event.geometry) ? event.geometry : [];
+                const geometry = geometries.length ? geometries[geometries.length - 1] : null;
+                const point = getEonetPoint(geometry);
+                if (!point || !validCoordinates(point.lat, point.lng)) return;
+
+                const distance = getDistanceKm(
+                    selectedLat,
+                    selectedLng,
+                    point.lat,
+                    point.lng
+                );
+                if (distance > radiusKm) return;
+
+                const category = event.categories?.[0]?.title || 'Natural Disaster';
+                const eventDate = geometry?.date || 'Unknown date';
+
+                addUniqueDisaster({
+                    type: category,
+                    title: event.title || 'Unnamed natural event',
+                    date: eventDate,
+                    lat: point.lat,
+                    lng: point.lng,
+                    source: 'NASA EONET',
+                    source_id: event.id || ''
+                }, `EONET:${event.id || `${point.lat.toFixed(4)}:${point.lng.toFixed(4)}`}`);
+            });
+        } catch (nasaError) {
+            console.error('NASA EONET scan failed:', nasaError);
+            sourceErrors.push('NASA EONET data unavailable');
+        }
+
+        if (foundDisasters.length === 0) {
+            currentDisasters = [];
+            renderAlertList();
+
+            if (sourceErrors.length && listDiv) {
+                const warning = document.createElement('p');
+                warning.className = 'scan-msg';
+                warning.textContent =
+                    sourceErrors.join('; ') +
+                    '. Results may be incomplete.';
+                listDiv.appendChild(warning);
+            }
+
+            lastScanCompletedAt = Date.now();
+            return;
+        }
+
+        try {
+            await sendDetectedDisasters(foundDisasters, radiusKm);
+        } catch (sendError) {
+            console.error('Automatic notification delivery failed:', sendError);
+            setStatus(`Disasters found, but notification delivery failed: ${sendError.message}`, '#dc2626');
+        }
+
+        currentDisasters = foundDisasters;
+        disasterLayer.clearLayers();
+
+        foundDisasters.forEach(disaster => {
+            const marker = L.circleMarker(
+                [disaster.lat, disaster.lng],
+                {
+                    radius: 8,
+                    color: '#dc2626',
+                    fillColor: '#ef4444',
+                    fillOpacity: 0.7
+                }
+            ).addTo(disasterLayer);
+
+            const popup = document.createElement('div');
+
+            const popupTitle = document.createElement('strong');
+            popupTitle.textContent = disaster.type;
+
+            const popupDescription = document.createElement('div');
+            popupDescription.textContent = disaster.title;
+
+            const popupDate = document.createElement('small');
+            popupDate.textContent = displayDate(disaster.date);
+
+            popup.append(popupTitle, popupDescription, popupDate);
+            marker.bindPopup(popup);
+            disaster._marker = marker;
+        });
+
+        renderAlertList();
+        lastScanCompletedAt = Date.now();
+
+        setStatus(
+            `Scan complete: ${foundDisasters.length} nearby event(s) found.`,
+            '#16a34a'
+        );
+    } catch (error) {
+        console.error('Disaster scanning error:', error);
+        if (listDiv) {
+            listDiv.textContent = 'Could not complete disaster scanning. Check your internet connection and try again.';
+        }
+        setStatus('Disaster scan failed. Check the browser console.', '#dc2626');
+    } finally {
+        scanInProgress = false;
+    }
+}
+
+
+/* =========================================================
+7. Save User Location
+   ========================================================= */
+async function savePermanentLocation() {
+    setStatus('Saving your location...');
+
+    try {
+        const csrfToken = getCsrfToken();
+        if (!csrfToken) {
+            throw new Error('CSRF token not found. Add the csrf-token-holder div before this script.');
+        }
+
+        const response = await fetch('/save-location/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({
+                lat: selectedLat,
+                lng: selectedLng,
+                radius: getRadiusKm()
+            })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.message || 'Error saving location');
+        }
+
+        setStatus(data.message || 'Location saved successfully.', '#16a34a');
+    } catch (error) {
+        console.error('Save location error:', error);
+        setStatus(error.message || 'Server error while saving location.', '#dc2626');
+    }
+}
+
+
+/* =========================================================
+8. Manual Demo Alert
+   ========================================================= */
+async function triggerDemoDisaster() {
+    const radiusKm = getRadiusKm();
+    const demoDisaster = {
+        type: 'Demo Earthquake (Mag 5.8)',
+        title: 'Demo Test Zone (Near Selected Location)',
+        date: new Date().toISOString(),
+        lat: selectedLat + 0.05,
+        lng: selectedLng + 0.05,
+        source: 'Manual Demo'
+    };
+
+    disasterLayer.clearLayers();
+
+    const marker = L.circleMarker([demoDisaster.lat, demoDisaster.lng], {
+        radius: 10,
+        color: '#dc2626',
+        fillColor: '#ef4444',
+        fillOpacity: 0.8
+    }).addTo(disasterLayer);
+
+    const popup = document.createElement('div');
+    const popupTitle = document.createElement('strong');
+    popupTitle.textContent = demoDisaster.type;
+    const popupDescription = document.createElement('div');
+    popupDescription.textContent = demoDisaster.title;
+    popup.append(popupTitle, popupDescription);
+    marker.bindPopup(popup).openPopup();
+
+    const listDiv = document.getElementById('disaster-list');
+    if (listDiv) {
+        const card = document.createElement('div');
+        card.className = 'alert-card';
+        const title = document.createElement('div');
+        title.className = 'alert-title';
+        title.textContent = demoDisaster.type;
+        const description = document.createElement('div');
+        description.className = 'alert-desc';
+        description.textContent = demoDisaster.title;
+        const date = document.createElement('span');
+        date.className = 'alert-date';
+        date.textContent = displayDate(demoDisaster.date);
+        card.append(title, description, date);
+        listDiv.replaceChildren(card);
+    }
+
+    try {
+        const result = await sendDetectedDisasters([demoDisaster], radiusKm);
+        setStatus(`Demo alert processed. Notifications sent: ${result.notifications_sent ?? 0}`, '#d97706');
+        loadPastDisasters();
+    } catch (error) {
+        console.error('Demo alert error:', error);
+        setStatus(`Demo alert failed: ${error.message}`, '#dc2626');
+    }
+}
+
+
+/* =========================================================
+9. Initial Scan + Automatic Refresh
+   ========================================================= */
+setSelectedLocation(selectedLat, selectedLng);
+loadPastDisasters();
+checkDisasters();
+
+window.setInterval(() => {
+    if (!document.hidden && Date.now() - lastScanCompletedAt >= AUTO_SCAN_INTERVAL_MS) {
+        checkDisasters();
+    }
+}, AUTO_SCAN_INTERVAL_MS);
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - lastScanCompletedAt >= AUTO_SCAN_INTERVAL_MS) {
+        checkDisasters();
+    }
+});
+</script>
+
+</body>
+</html>

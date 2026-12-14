@@ -1,0 +1,314 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Alert | 3D Earth View</title>
+
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        /* =========================================================
+           Theme Variables (Synced with Dashboard & Map View)
+           ========================================================= */
+        :root {
+            --bg-body: #f4f4f5;
+            --bg-nav: #ffffff;
+            --bg-surface: #f4f4f5;
+            --border-color: #e4e4e7;
+            --text-primary: #09090b;
+            --text-secondary: #52525b;
+            --accent: #dc2626;
+        }
+
+        body.dark-mode {
+            --bg-body: #1a1d24;
+            --bg-nav: #21252e;
+            --bg-surface: #2a2f3a;
+            --border-color: #353b48;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* =========================================================
+           Top Navigation Bar
+           ========================================================= */
+        .top-bar {
+            background-color: var(--bg-nav);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .back-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .back-link:hover {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .page-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-indicator {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .controls-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-pro {
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-nav);
+            color: var(--text-primary);
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-pro:hover {
+            background-color: var(--bg-surface);
+        }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        /* =========================================================
+           3D Globe Container
+           ========================================================= */
+        .globe-wrapper {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        #globe {
+            width: 100%;
+            height: 100%;
+        }
+
+        .globe-hint {
+            position: absolute;
+            bottom: 16px;
+            left: 20px;
+            background-color: var(--bg-nav);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            pointer-events: none;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top Control Bar -->
+    <div class="top-bar">
+        <div class="brand-section">
+            <a href="javascript:history.back()" class="back-link" title="Go Back" aria-label="Go Back">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </a>
+            <div class="page-title">
+                <span class="brand-indicator"></span>
+                3D Earth View
+            </div>
+        </div>
+
+        <div class="controls-group">
+            <button id="rotateToggle" class="btn-pro" type="button">
+                <i id="rotateIcon" class="fa-solid fa-pause"></i>
+                <span id="rotateText">Pause Rotation</span>
+            </button>
+
+            <button id="themeToggle" class="btn-pro btn-icon" type="button" aria-label="Toggle Dark Mode" title="Toggle Theme">
+                <i id="themeIcon" class="fa-regular fa-moon"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 3D Globe Area -->
+    <div class="globe-wrapper">
+        <div id="globe"></div>
+        <div class="globe-hint">Drag to rotate &bull; Scroll to zoom &bull; Hover markers for details</div>
+    </div>
+
+    <!-- Django Location Data -->
+    {{ locations|json_script:"location-data" }}
+
+    <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
+
+    <script>
+        const locations = JSON.parse(
+            document.getElementById("location-data").textContent
+        );
+
+        const globeContainer = document.getElementById("globe");
+        const isInitialDark = localStorage.getItem("theme") === "dark";
+
+        const DARK_BG = "#1a1d24";
+        const LIGHT_BG = "#e2e8f0";
+        const NIGHT_SKY_URL = "https://unpkg.com/three-globe/example/img/night-sky.png";
+        const BUMP_MAP_URL = "https://unpkg.com/three-globe/example/img/earth-topology.png";
+        const BLUE_MARBLE_URL = "https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg";
+
+        function applyGlobeBackdrop(isDark) {
+            if (isDark) {
+                globe
+                    .backgroundImageUrl(NIGHT_SKY_URL)
+                    .backgroundColor(DARK_BG);
+            } else {
+                globe
+                    .backgroundImageUrl(null)
+                    .backgroundColor(LIGHT_BG);
+            }
+        }
+
+        // Initialize Globe
+        const globe = Globe()(globeContainer)
+            .globeImageUrl(BLUE_MARBLE_URL)
+            .bumpImageUrl(BUMP_MAP_URL)
+            .showAtmosphere(true)
+            .atmosphereColor("#38bdf8")
+            .atmosphereAltitude(0.15)
+            .backgroundColor(isInitialDark ? DARK_BG : LIGHT_BG)
+            .width(globeContainer.clientWidth)
+            .height(globeContainer.clientHeight)
+            .pointsData(locations)
+            .pointLat("lat")
+            .pointLng("lng")
+            .pointColor("color")
+            .pointRadius(0.6)
+            .pointAltitude(0.02)
+            .pointLabel("name");
+
+        applyGlobeBackdrop(isInitialDark);
+
+        globe.controls().autoRotate = true;
+        globe.controls().autoRotateSpeed = 0.5;
+
+        // Keep Globe Responsive on Resize
+        window.addEventListener("resize", () => {
+            globe.width(globeContainer.clientWidth);
+            globe.height(globeContainer.clientHeight);
+        });
+
+        // Auto-Rotate Toggle
+        const rotateToggle = document.getElementById("rotateToggle");
+        const rotateIcon = document.getElementById("rotateIcon");
+        const rotateText = document.getElementById("rotateText");
+
+        rotateToggle.addEventListener("click", () => {
+            const isRotating = globe.controls().autoRotate;
+            globe.controls().autoRotate = !isRotating;
+
+            if (isRotating) {
+                rotateIcon.classList.replace("fa-pause", "fa-play");
+                rotateText.textContent = "Resume Rotation";
+            } else {
+                rotateIcon.classList.replace("fa-play", "fa-pause");
+                rotateText.textContent = "Pause Rotation";
+            }
+        });
+
+        // Dark / Light Mode Sync
+        const themeToggle = document.getElementById("themeToggle");
+        const themeIcon = document.getElementById("themeIcon");
+        const body = document.body;
+
+        if (isInitialDark) {
+            body.classList.add("dark-mode");
+            themeIcon.classList.replace("fa-moon", "fa-sun");
+        }
+
+        themeToggle.addEventListener("click", () => {
+            if (body.classList.contains("dark-mode")) {
+                body.classList.remove("dark-mode");
+                themeIcon.classList.replace("fa-sun", "fa-moon");
+                applyGlobeBackdrop(false);
+                localStorage.setItem("theme", "light");
+            } else {
+                body.classList.add("dark-mode");
+                themeIcon.classList.replace("fa-moon", "fa-sun");
+                applyGlobeBackdrop(true);
+                localStorage.setItem("theme", "dark");
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,442 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Alert | Contact Us</title>
+
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap CSS & Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        /* =========================================================
+           Theme Variables (Synced with Dashboard, Map & AI Pages)
+           ========================================================= */
+        :root {
+            --bg-body: #fafafa;
+            --bg-nav: #ffffff;
+            --bg-card: #ffffff;
+            --bg-surface: #f4f4f5;
+            --border-color: #e4e4e7;
+            --text-primary: #09090b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+            --accent: #dc2626;
+            --accent-hover: #b91c1c;
+            --btn-primary-bg: #18181b;
+            --btn-primary-text: #ffffff;
+            --btn-primary-hover: #27272a;
+        }
+
+        body.dark-mode {
+            --bg-body: #1a1d24;
+            --bg-nav: #21252e;
+            --bg-card: #21252e;
+            --bg-surface: #2a2f3a;
+            --border-color: #353b48;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --btn-primary-bg: #f1f5f9;
+            --btn-primary-text: #1a1d24;
+            --btn-primary-hover: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* =========================================================
+           Top Navigation Bar
+           ========================================================= */
+        .top-bar {
+            background-color: var(--bg-nav);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .back-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .back-link:hover {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .page-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-indicator {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .btn-icon {
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-nav);
+            color: var(--text-secondary);
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-icon:hover {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        /* =========================================================
+           Main Content Layout
+           ========================================================= */
+        .contact-wrapper {
+            max-width: 1040px;
+            margin: 48px auto;
+            padding: 0 20px;
+        }
+
+        .section-header {
+            margin-bottom: 32px;
+        }
+
+        .section-header h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 8px;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            max-width: 560px;
+        }
+
+        .pro-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 28px;
+            height: 100%;
+        }
+
+        /* Left Info Panel */
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-item:first-child {
+            padding-top: 0;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .info-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+
+        .info-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .info-text {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .emergency-banner {
+            margin-top: 22px;
+            padding: 14px 16px;
+            border-radius: 8px;
+            background-color: rgba(220, 38, 38, 0.08);
+            border: 1px solid rgba(220, 38, 38, 0.25);
+        }
+
+        .emergency-banner-title {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .emergency-banner p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Form Elements */
+        .form-label {
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .pro-input {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            transition: border-color 0.15s ease;
+        }
+
+        .pro-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .pro-input:focus {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            border-color: var(--text-secondary);
+            box-shadow: none;
+        }
+
+        .btn-pro-submit {
+            background-color: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border: none;
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-pro-submit:hover {
+            background-color: var(--btn-primary-hover);
+        }
+
+        .status-alert {
+            font-size: 0.85rem;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <div class="brand-section">
+            <a href="{% url 'home' %}" class="back-link" aria-label="Back to Dashboard">
+                <i class="fa-solid fa-arrow-left"></i> Dashboard
+            </a>
+            <div class="page-title">
+                <span class="brand-indicator"></span>
+                Contact Us
+            </div>
+        </div>
+
+        <button id="themeToggle" class="btn-icon" type="button" aria-label="Toggle Dark Mode" title="Toggle Theme">
+            <i id="themeIcon" class="fa-regular fa-moon"></i>
+        </button>
+    </div>
+
+    <!-- Main Contact Container -->
+    <div class="contact-wrapper">
+        <div class="section-header">
+            <h1>Get in touch with Operations</h1>
+            <p>Have questions about alert zones, technical issues, or feedback? Send us a message and our team will respond as soon as possible.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Contact Details -->
+            <div class="col-lg-5">
+                <div class="pro-card">
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fa-regular fa-envelope"></i></div>
+                        <div>
+                            <div class="info-title">Support Email</div>
+                            <p class="info-text">support@disasteralert.local</p>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fa-solid fa-phone"></i></div>
+                        <div>
+                            <div class="info-title">Operations Desk</div>
+                            <p class="info-text">+91 1800-000-0112 (Mon–Sat, 9 AM – 6 PM)</p>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
+                        <div>
+                            <div class="info-title">Monitoring Center</div>
+                            <p class="info-text">Disaster Response &amp; Monitoring Unit, Maharashtra, India</p>
+                        </div>
+                    </div>
+
+                    <div class="emergency-banner">
+                        <div class="emergency-banner-title">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i> Active Emergency?
+                        </div>
+                        <p>Do not wait for an email response. Dial <strong>112</strong> (National Emergency) or <strong>1078</strong> (NDRF) immediately.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Contact Form -->
+            <div class="col-lg-7">
+                <div class="pro-card">
+                    {% if success %}
+                    <div class="alert alert-success status-alert" role="alert">
+                        {{ success }}
+                    </div>
+                    {% endif %}
+
+                    {% if error %}
+                    <div class="alert alert-danger status-alert" role="alert">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="">
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Full Name</label>
+                                <input type="text" id="name" name="name" class="form-control pro-input" placeholder="Enter your name" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" id="email" name="email" class="form-control pro-input" placeholder="you@example.com" required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="category" class="form-label">Inquiry Type</label>
+                                <select id="category" name="category" class="form-select pro-input" required>
+                                    <option value="General Inquiry">General Inquiry</option>
+                                    <option value="Technical Support">Technical Support</option>
+                                    <option value="Report False Alert">Report False Alert</option>
+                                    <option value="Feedback">Feedback &amp; Suggestions</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="message" class="form-label">Message</label>
+                                <textarea id="message" name="message" rows="4" class="form-control pro-input" placeholder="Describe your query or issue in detail..." required></textarea>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn-pro-submit">
+                                    Send Message <i class="fa-solid fa-paper-plane ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark / Light Mode Sync
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const body = document.body;
+
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark-mode');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('dark-mode')) {
+                body.classList.remove('dark-mode');
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.add('dark-mode');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+    </script>
+
+</body>
+</html>

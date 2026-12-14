@@ -1,0 +1,1251 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notifications - Disaster Alert</title>
+
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap CSS & Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-body: #ffffff;
+            --bg-nav: #ffffff;
+            --bg-surface: #f4f4f5;
+            --border-color: #e4e4e7;
+            --text-primary: #09090b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+            --accent: #dc2626;
+            --accent-hover: #b91c1c;
+            --btn-dark: #18181b;
+            --btn-dark-hover: #27272a;
+            --btn-dark-text: #ffffff;
+            --card-bg: #ffffff;
+            --surface-soft: #f4f4f5;
+            --card-border: #e4e4e7;
+            --line: #e4e4e7;
+            --card-shadow: 0 10px 25px rgba(9, 9, 11, 0.06);
+            --soft-shadow: 0 4px 12px rgba(9, 9, 11, 0.04);
+            --input-bg: #f4f4f5;
+            --input-border: #e4e4e7;
+            --input-focus-border: #18181b;
+            --input-focus-shadow: rgba(24, 24, 27, 0.12);
+            --btn-bg: #18181b;
+            --btn-hover: #27272a;
+            --badge-bg: rgba(220, 38, 38, 0.08);
+            --badge-text: #dc2626;
+            --amber-bg: rgba(245, 158, 11, 0.14);
+            --amber-text: #b45309;
+            --green-bg: rgba(22, 163, 74, 0.12);
+            --green-text: #15803d;
+            --toggle-bg: #ffffff;
+            --toggle-text: #09090b;
+        }
+
+        body.dark-mode {
+            --bg-body: #09090b;
+            --bg-nav: #09090b;
+            --bg-surface: #18181b;
+            --border-color: #27272a;
+            --text-primary: #fafafa;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --btn-dark: #fafafa;
+            --btn-dark-hover: #e4e4e7;
+            --btn-dark-text: #09090b;
+            --card-bg: #09090b;
+            --surface-soft: #18181b;
+            --card-border: #27272a;
+            --line: #27272a;
+            --card-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            --soft-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            --input-bg: #18181b;
+            --input-border: #27272a;
+            --input-focus-border: #fafafa;
+            --input-focus-shadow: rgba(250, 250, 250, 0.14);
+            --btn-bg: #fafafa;
+            --btn-hover: #e4e4e7;
+            --badge-bg: rgba(220, 38, 38, 0.16);
+            --badge-text: #fca5a5;
+            --amber-bg: rgba(245, 158, 11, 0.16);
+            --amber-text: #fbbf24;
+            --green-bg: rgba(34, 197, 94, 0.16);
+            --green-text: #4ade80;
+            --toggle-bg: #18181b;
+            --toggle-text: #fafafa;
+        }
+
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background-color: var(--bg-nav);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--soft-shadow);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .top-bar-inner {
+            width: min(1140px, calc(100% - 36px));
+            min-height: 64px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .brand-indicator {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .brand-disaster {
+            color: var(--text-primary);
+        }
+
+        .brand-alert {
+            color: var(--accent);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle-btn {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            font-size: 0.88rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .logout-btn {
+            background-color: var(--btn-dark);
+            color: var(--btn-dark-text);
+            border: none;
+            border-radius: 6px;
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .logout-btn:hover {
+            background-color: var(--btn-dark-hover);
+        }
+
+        /* Main Container */
+        .page-container {
+            width: min(1140px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 32px 0 54px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .portal-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--badge-bg);
+            color: var(--badge-text);
+            border: 1px solid rgba(220, 38, 38, 0.28);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 4px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        h1, h2, h3, p {
+            overflow-wrap: anywhere;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: clamp(1.6rem, 3vw, 2.05rem);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+        }
+
+        .page-subtitle {
+            margin: 6px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+        }
+
+        /* User Chip */
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 9px 14px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            background-color: var(--badge-bg);
+            color: var(--badge-text);
+            border: 1px solid rgba(220, 38, 38, 0.25);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex: 0 0 36px;
+        }
+
+        .user-chip-label {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .user-chip-name {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Summary Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: border-color 0.15s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--text-secondary);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            display: grid;
+            place-items: center;
+            font-size: 1.05rem;
+            flex: 0 0 44px;
+            background-color: var(--bg-surface);
+            color: var(--accent);
+        }
+
+        .stat-icon.unread {
+            background-color: var(--amber-bg);
+            color: var(--amber-text);
+        }
+
+        .stat-icon.read {
+            background-color: var(--green-bg);
+            color: var(--green-text);
+        }
+
+        .stat-label {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+            margin-top: 2px;
+            letter-spacing: -0.02em;
+        }
+
+        /* Main Inbox Card */
+        .inbox-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--accent);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .inbox-header {
+            padding: 22px 24px 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .inbox-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .inbox-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--text-primary);
+        }
+
+        .inbox-subtitle {
+            margin: 3px 0 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .inbox-top-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .count-pill {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--line);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .delete-all-btn {
+            background-color: transparent;
+            color: var(--accent);
+            border: 1px solid rgba(220, 38, 38, 0.35);
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .delete-all-btn:hover:not(:disabled) {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .delete-all-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Search & Filter Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .search-wrap {
+            position: relative;
+            width: min(360px, 100%);
+        }
+
+        .search-icon {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            padding: 8px 14px 8px 36px;
+            font-size: 0.88rem;
+            outline: none;
+            transition: all 0.15s ease;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .search-input:focus {
+            background-color: var(--bg-nav);
+            border-color: var(--text-secondary);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 13px;
+            border-radius: 6px;
+            border: 1px solid var(--input-border);
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background-color: var(--btn-dark);
+            border-color: var(--btn-dark);
+            color: var(--btn-dark-text);
+            font-weight: 600;
+        }
+
+        .filter-badge {
+            font-size: 0.74rem;
+            padding: 1px 7px;
+            border-radius: 4px;
+            background-color: rgba(128, 128, 128, 0.16);
+        }
+
+        /* Alert List */
+        .alert-list {
+            padding: 0 24px;
+        }
+
+        .alert-row {
+            display: grid;
+            grid-template-columns: 42px minmax(0, 1fr) auto;
+            gap: 16px;
+            align-items: start;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--line);
+            transition: background-color 0.15s ease;
+        }
+
+        .alert-row:last-of-type {
+            border-bottom: 0;
+        }
+
+        .alert-row[hidden] {
+            display: none !important;
+        }
+
+        .alert-row.unread-row {
+            background-color: rgba(220, 38, 38, 0.03);
+        }
+
+        .alert-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            display: grid;
+            place-items: center;
+            font-size: 0.95rem;
+            background-color: var(--bg-surface);
+            color: var(--accent);
+        }
+
+        .alert-icon.warning {
+            background-color: var(--amber-bg);
+            color: var(--amber-text);
+        }
+
+        .alert-icon.info {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--line);
+        }
+
+        .alert-body {
+            min-width: 0;
+        }
+
+        .alert-heading {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .alert-title {
+            margin: 0;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status-pill,
+        .type-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 9px;
+            border-radius: 4px;
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+
+        .status-pill.unread {
+            background-color: var(--amber-bg);
+            color: var(--amber-text);
+        }
+
+        .status-pill.read {
+            background-color: var(--green-bg);
+            color: var(--green-text);
+        }
+
+        .type-pill {
+            background-color: var(--bg-surface);
+            color: var(--text-muted);
+            border: 1px solid var(--line);
+            font-weight: 500;
+        }
+
+        .alert-message {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .alert-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .alert-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .alert-action {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Mark Read & Delete Buttons */
+        .mark-read-btn {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .mark-read-btn:hover {
+            background-color: var(--btn-dark);
+            border-color: var(--btn-dark);
+            color: var(--btn-dark-text);
+        }
+
+        .mark-read-btn:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        .delete-one-btn {
+            background-color: transparent;
+            color: var(--accent);
+            border: 1px solid rgba(220, 38, 38, 0.35);
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .delete-one-btn:hover:not(:disabled) {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .delete-one-btn:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        /* Empty States */
+        .empty-box {
+            display: none;
+            padding: 52px 20px;
+            text-align: center;
+        }
+
+        .empty-box.visible {
+            display: block;
+        }
+
+        .empty-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin: 0 auto 14px;
+            display: grid;
+            place-items: center;
+            background-color: var(--bg-surface);
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        .empty-title {
+            margin: 0 0 6px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .empty-text {
+            max-width: 380px;
+            margin: 0 auto;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .inbox-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 24px;
+            background-color: var(--bg-surface);
+            border-top: 1px solid var(--line);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .inbox-footer i {
+            margin-right: 5px;
+            color: var(--green-text);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-wrap {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .top-bar-inner,
+            .page-container {
+                width: min(100% - 24px, 1140px);
+            }
+
+            .brand-link {
+                font-size: 1rem;
+            }
+
+            .logout-label,
+            .theme-label {
+                display: none;
+            }
+
+            .inbox-header,
+            .alert-list,
+            .inbox-footer {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .alert-row {
+                grid-template-columns: 38px minmax(0, 1fr);
+                gap: 12px;
+            }
+
+            .alert-icon {
+                width: 38px;
+                height: 38px;
+                border-radius: 6px;
+            }
+
+            .alert-action {
+                grid-column: 2;
+            }
+
+            .inbox-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% with total_count=notifications|length %}
+
+<!-- Top Bar -->
+<header class="top-bar">
+    <div class="top-bar-inner">
+        <a class="brand-link" href="{% url 'user_notifications:notification_list' %}">
+            <span class="brand-indicator"></span>
+            <span class="brand-disaster">Disaster</span><span class="brand-alert">Alert</span>
+        </a>
+
+        <div class="top-actions">
+            <button type="button"
+                    class="theme-toggle-btn"
+                    id="themeToggle"
+                    aria-label="Switch to dark mode"
+                    title="Change appearance">
+                <i class="fa-regular fa-moon" id="themeIcon"></i>
+                <span class="theme-label d-none" id="themeText">Dark</span>
+            </button>
+
+            <form method="POST" action="{% url 'user_notifications:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span class="logout-label">Logout</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- Main Page -->
+<main class="page-container">
+
+    <!-- Page Heading -->
+    <section class="page-header">
+        <div>
+            <div class="portal-pill">
+                <i class="fa-solid fa-bell"></i> Notification Portal
+            </div>
+            <h1 class="page-title">Notifications</h1>
+            <p class="page-subtitle">
+                Safety alerts and updates delivered to your account.
+            </p>
+        </div>
+
+        <div class="user-chip">
+            <span class="user-avatar">
+                {{ notification_user.username|first|upper }}
+            </span>
+            <span>
+                <span class="user-chip-label">Signed in as</span>
+                <span class="user-chip-name">{{ notification_user.username }}</span>
+            </span>
+        </div>
+    </section>
+
+    <!-- Summary Cards -->
+    <section class="stats-grid">
+        <article class="stat-card">
+            <div class="stat-icon">
+                <i class="fa-solid fa-inbox"></i>
+            </div>
+            <div>
+                <div class="stat-label">All notifications</div>
+                <div class="stat-value" id="totalCount">{{ total_count }}</div>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-icon unread">
+                <i class="fa-regular fa-envelope"></i>
+            </div>
+            <div>
+                <div class="stat-label">Waiting to be read</div>
+                <div class="stat-value" id="unreadCount">{{ unread_count }}</div>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-icon read">
+                <i class="fa-regular fa-envelope-open"></i>
+            </div>
+            <div>
+                <div class="stat-label">Already read</div>
+                <div class="stat-value" id="readCount">0</div>
+            </div>
+        </article>
+    </section>
+
+    <!-- Inbox Card -->
+    <section class="inbox-card">
+        <div class="inbox-header">
+            <div class="inbox-top-row">
+                <div>
+                    <h2 class="inbox-title">Your activity</h2>
+                    <p class="inbox-subtitle">Alerts are listed in the order they were received.</p>
+                </div>
+                <div class="inbox-top-controls">
+                    <span class="count-pill" id="resultCount">{{ total_count }} items</span>
+
+                    <form method="POST"
+                          action="{% url 'user_notifications:delete_all_notifications' %}"
+                          id="deleteAllForm"
+                          class="m-0">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="delete-all-btn"
+                                id="deleteAllBtn"
+                                {% if not notifications %}disabled{% endif %}>
+                            <i class="fa-regular fa-trash-can"></i>
+                            Delete All
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <label class="search-wrap">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="search"
+                           class="search-input"
+                           id="notificationSearch"
+                           placeholder="Search by title or message"
+                           aria-label="Search notifications">
+                </label>
+
+                <div class="filter-group" role="group" aria-label="Filter notifications">
+                    <button type="button"
+                            class="filter-btn active"
+                            data-filter="all"
+                            aria-pressed="true">
+                        All
+                        <span class="filter-badge" id="allFilterCount">{{ total_count }}</span>
+                    </button>
+
+                    <button type="button"
+                            class="filter-btn"
+                            data-filter="unread"
+                            aria-pressed="false">
+                        Unread
+                        <span class="filter-badge" id="unreadFilterCount">{{ unread_count }}</span>
+                    </button>
+
+                    <button type="button"
+                            class="filter-btn"
+                            data-filter="read"
+                            aria-pressed="false">
+                        Read
+                        <span class="filter-badge" id="readFilterCount">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert List -->
+        <div class="alert-list" id="notificationList">
+            {% for notification in notifications %}
+                <article class="alert-row {% if not notification.is_read %}unread-row{% endif %}"
+                         data-status="{% if notification.is_read %}read{% else %}unread{% endif %}"
+                         data-search="{{ notification.title|lower }} {{ notification.message|lower }} {{ notification.notification_type|lower }}">
+
+                    <div class="alert-icon {{ notification.notification_type|lower }}" aria-hidden="true">
+                        {% if notification.notification_type == 'critical' %}
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        {% elif notification.notification_type == 'warning' %}
+                            <i class="fa-solid fa-cloud-bolt"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-info"></i>
+                        {% endif %}
+                    </div>
+
+                    <div class="alert-body">
+                        <div class="alert-heading">
+                            <h3 class="alert-title">{{ notification.title }}</h3>
+
+                            {% if notification.is_read %}
+                                <span class="status-pill read">
+                                    <i class="fa-solid fa-check"></i> Read
+                                </span>
+                            {% else %}
+                                <span class="status-pill unread">
+                                    <i class="fa-solid fa-circle"></i> Unread
+                                </span>
+                            {% endif %}
+
+                            <span class="type-pill">
+                                {{ notification.get_notification_type_display }}
+                            </span>
+                        </div>
+
+                        <p class="alert-message">
+                            {{ notification.message|linebreaksbr }}
+                        </p>
+
+                        <div class="alert-meta">
+                            <span>
+                                <i class="fa-regular fa-clock"></i>
+                                <time datetime="{{ notification.created_at|date:'c' }}">
+                                    {{ notification.created_at|date:"M d, Y · h:i A" }}
+                                </time>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="alert-action">
+                        {% if not notification.is_read %}
+                            <form method="POST"
+                                  action="{% url 'user_notifications:mark_as_read' notification.id %}"
+                                  class="mark-read-form m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="mark-read-btn">
+                                    <i class="fa-solid fa-check"></i>
+                                    Mark as read
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        <form method="POST"
+                              action="{% url 'user_notifications:delete_notification' notification.id %}"
+                              class="delete-one-form m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="delete-one-btn">
+                                <i class="fa-regular fa-trash-can"></i>
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+
+                </article>
+            {% empty %}
+                <div class="empty-box visible" id="emptyState">
+                    <div class="empty-icon">
+                        <i class="fa-regular fa-bell-slash"></i>
+                    </div>
+                    <h3 class="empty-title">You're all caught up</h3>
+                    <p class="empty-text">
+                        There are no notifications for your account right now.
+                        New disaster alerts will appear here when they are sent.
+                    </p>
+                </div>
+            {% endfor %}
+
+            <div class="empty-box" id="noResultsState">
+                <div class="empty-icon">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <h3 class="empty-title">No matching notifications</h3>
+                <p class="empty-text">
+                    Try a different search term or switch to another filter.
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="inbox-footer">
+            <span>
+                <i class="fa-solid fa-shield-halved"></i>
+                These alerts are private to your account.
+            </span>
+            <span>
+                <i class="fa-regular fa-clock"></i>
+                Last checked when this page was loaded.
+            </span>
+        </footer>
+    </section>
+
+</main>
+
+{% endwith %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+(function () {
+    'use strict';
+
+    // Dark / Light Mode (syncs with dashboard 'theme' key)
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+    const savedTheme = localStorage.getItem('theme') || localStorage.getItem('disaster-alert-notification-theme');
+
+    function setTheme(theme) {
+        const isDark = theme === 'dark';
+        document.body.classList.toggle('dark-mode', isDark);
+        if (isDark) {
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+        } else {
+            themeIcon.classList.remove('fa-sun');
+            themeIcon.classList.add('fa-moon');
+        }
+        if (themeText) {
+            themeText.textContent = isDark ? 'Light' : 'Dark';
+        }
+        themeToggle.setAttribute(
+            'aria-label',
+            isDark ? 'Switch to light mode' : 'Switch to dark mode'
+        );
+        localStorage.setItem('theme', theme);
+        localStorage.setItem('disaster-alert-notification-theme', theme);
+    }
+
+    setTheme(savedTheme || 'light');
+
+    themeToggle.addEventListener('click', function () {
+        const currentTheme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+        setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    });
+
+    // Search & Filter
+    const searchInput = document.getElementById('notificationSearch');
+    const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
+    const notificationCards = Array.from(document.querySelectorAll('.alert-row'));
+    const noResultsState = document.getElementById('noResultsState');
+    const resultCount = document.getElementById('resultCount');
+
+    let currentFilter = 'all';
+
+    const unreadTotal = notificationCards.filter(
+        card => card.dataset.status === 'unread'
+    ).length;
+    const readTotal = notificationCards.length - unreadTotal;
+
+    document.getElementById('totalCount').textContent = notificationCards.length;
+    document.getElementById('unreadCount').textContent = unreadTotal;
+    document.getElementById('readCount').textContent = readTotal;
+    document.getElementById('allFilterCount').textContent = notificationCards.length;
+    document.getElementById('unreadFilterCount').textContent = unreadTotal;
+    document.getElementById('readFilterCount').textContent = readTotal;
+
+    function applyFilters() {
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        let visibleTotal = 0;
+
+        notificationCards.forEach(function (card) {
+            const matchesFilter =
+                currentFilter === 'all' || card.dataset.status === currentFilter;
+            const matchesSearch =
+                (card.dataset.search || '').includes(searchTerm);
+            const shouldShow = matchesFilter && matchesSearch;
+
+            card.hidden = !shouldShow;
+            if (shouldShow) {
+                visibleTotal++;
+            }
+        });
+
+        noResultsState.classList.toggle(
+            'visible',
+            notificationCards.length > 0 && visibleTotal === 0
+        );
+
+        resultCount.textContent =
+            visibleTotal + (visibleTotal === 1 ? ' item' : ' items');
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+
+    filterButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            currentFilter = button.dataset.filter;
+
+            filterButtons.forEach(function (item) {
+                const isActive = item === button;
+                item.classList.toggle('active', isActive);
+                item.setAttribute('aria-pressed', String(isActive));
+            });
+
+            applyFilters();
+        });
+    });
+
+    // Mark as Read Loading State
+    document.querySelectorAll('.mark-read-form').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            const button = form.querySelector('button[type="submit"]');
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating';
+            }
+        });
+    });
+
+    // Delete One Confirmation & Loading State
+    document.querySelectorAll('.delete-one-form').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!window.confirm('Delete this notification?')) {
+                event.preventDefault();
+                return;
+            }
+            const button = form.querySelector('button[type="submit"]');
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting';
+            }
+        });
+    });
+
+    // Delete All Confirmation & Loading State
+    const deleteAllForm = document.getElementById('deleteAllForm');
+    if (deleteAllForm) {
+        deleteAllForm.addEventListener('submit', function (event) {
+            if (!window.confirm('Delete all notifications? This cannot be undone.')) {
+                event.preventDefault();
+                return;
+            }
+            const button = document.getElementById('deleteAllBtn');
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting All';
+            }
+        });
+    }
+})();
+</script>
+
+</body>
+</html>

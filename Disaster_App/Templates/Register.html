@@ -1,0 +1,365 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Alert - Register</title>
+
+    <!-- Google Fonts (Poppins) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap CSS & Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #eef2f7 0%, #dbe6f6 100%);
+            --card-bg: #ffffff;
+            --card-border: rgba(29, 53, 87, 0.08);
+            --card-shadow: 0 15px 35px rgba(29, 53, 87, 0.1);
+            --text-primary: #1D3557;
+            --text-muted: #6c757d;
+            --input-bg: #f8fafc;
+            --input-border: #d0d7de;
+            --input-focus-border: #1D3557;
+            --input-focus-shadow: rgba(29, 53, 87, 0.15);
+            --btn-bg: #1D3557;
+            --btn-hover: #14263f;
+            --link-color: #1D3557;
+            --toggle-bg: #ffffff;
+            --toggle-text: #1D3557;
+        }
+
+        body.dark-mode {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --card-bg: #1e293b;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --input-bg: #0f172a;
+            --input-border: #334155;
+            --input-focus-border: #FFB703;
+            --input-focus-shadow: rgba(255, 183, 3, 0.2);
+            --btn-bg: #DC3545;
+            --btn-hover: #bb2d3b;
+            --link-color: #FFB703;
+            --toggle-bg: #334155;
+            --toggle-text: #FFB703;
+        }
+
+        * {
+            font-family: 'Poppins', sans-serif;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background-color: var(--toggle-bg);
+            color: var(--toggle-text);
+            border: 1px solid var(--card-border);
+            border-radius: 50px;
+            padding: 8px 18px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Register Card */
+        .register-card {
+            width: 100%;
+            max-width: 430px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 40px 35px;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* Brand Logo Section */
+        .brand-logo {
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-disaster {
+            color: #DC3545;
+        }
+
+        .brand-alert {
+            color: #FFB703;
+        }
+
+        .register-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 28px;
+        }
+
+        /* Form Styling */
+        .form-label {
+            font-weight: 500;
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .input-group-custom {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .password-toggle:hover {
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            border: 1.5px solid var(--input-border);
+            border-radius: 10px;
+            padding: 11px 40px 11px 40px;
+            font-size: 0.93rem;
+            transition: all 0.25s ease;
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .form-control:focus {
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 4px var(--input-focus-shadow);
+        }
+
+        /* Submit Button */
+        .btn-register {
+            background-color: var(--btn-bg);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            font-size: 0.98rem;
+            letter-spacing: 0.3px;
+            width: 100%;
+            margin-top: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-register:hover {
+            background-color: var(--btn-hover);
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.18);
+        }
+
+        .btn-register:active {
+            transform: translateY(0);
+        }
+
+        /* Footer Link */
+        .login-text {
+            text-align: center;
+            margin-top: 24px;
+            margin-bottom: 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .login-link {
+            color: var(--link-color);
+            font-weight: 600;
+            text-decoration: none;
+            margin-left: 4px;
+        }
+
+        .login-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Error Alert */
+        .alert-custom {
+            border-radius: 10px;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Dark/Light Mode Toggle Button -->
+    <button id="themeToggle" class="theme-toggle-btn" type="button" aria-label="Toggle Dark Mode">
+        <i id="themeIcon" class="fa-solid fa-moon"></i>
+        <span id="themeText">Dark</span>
+    </button>
+
+    <!-- Register Card -->
+    <div class="register-card">
+        <h2 class="brand-logo">
+            <span class="brand-disaster">Dis<i class="fa-solid fa-poo-storm"></i>ster</span>
+            <span class="brand-alert">Alert</span>
+        </h2>
+        <p class="register-subtitle">Create an account to get started</p>
+
+        <form method="POST">
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show alert-custom" role="alert">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div><strong>{{ error }}</strong></div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="email" class="form-label">Email Address</label>
+                <div class="input-group-custom">
+                    <i class="fa-regular fa-envelope input-icon"></i>
+                    <input type="email" name="email" class="form-control" id="email" placeholder="Enter your email" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <div class="input-group-custom">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input type="password" name="password" class="form-control" id="password" placeholder="Enter your password" required>
+                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('password', 'eyeIcon1')" aria-label="Show password">
+                        <i class="fa-regular fa-eye" id="eyeIcon1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="c_password" class="form-label">Confirm Password</label>
+                <div class="input-group-custom">
+                    <i class="fa-solid fa-shield-halved input-icon"></i>
+                    <input type="password" name="c_password" class="form-control" id="c_password" placeholder="Confirm your password" required>
+                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('c_password', 'eyeIcon2')" aria-label="Show confirm password">
+                        <i class="fa-regular fa-eye" id="eyeIcon2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-register">
+                Register <i class="fa-solid fa-user-plus ms-1"></i>
+            </button>
+
+            <p class="login-text">
+                Already have an account?
+                <a href="{% url 'login' %}" class="login-link">Back to Login</a>
+            </p>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Dark/Light Mode Logic
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        const body = document.body;
+
+        if (localStorage.getItem('theme') === 'dark') {
+            enableDarkMode();
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('dark-mode')) {
+                disableDarkMode();
+            } else {
+                enableDarkMode();
+            }
+        });
+
+        function enableDarkMode() {
+            body.classList.add('dark-mode');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+            themeText.textContent = 'Light';
+            localStorage.setItem('theme', 'dark');
+        }
+
+        function disableDarkMode() {
+            body.classList.remove('dark-mode');
+            themeIcon.classList.replace('fa-sun', 'fa-moon');
+            themeText.textContent = 'Dark';
+            localStorage.setItem('theme', 'light');
+        }
+
+        // Show/Hide Password Logic for Both Fields
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            icon.classList.toggle('fa-eye', !isPassword);
+            icon.classList.toggle('fa-eye-slash', isPassword);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,778 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | DisasterAlert</title>
+
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        /* =========================================================
+           Theme Variables (Matched to 3D Earth View & Dashboard)
+           ========================================================= */
+        :root {
+            --bg-body: #f4f4f5;
+            --bg-nav: #ffffff;
+            --bg-surface: #f4f4f5;
+            --bg-card: #ffffff;
+            --border-color: #e4e4e7;
+            --text-primary: #09090b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+            --accent: #dc2626;
+            --accent-hover: #b91c1c;
+            --accent-soft: rgba(220, 38, 38, 0.1);
+            --input-bg: #ffffff;
+            --input-readonly: #f4f4f5;
+        }
+
+        body.dark-mode {
+            --bg-body: #1a1d24;
+            --bg-nav: #21252e;
+            --bg-surface: #2a2f3a;
+            --bg-card: #21252e;
+            --border-color: #353b48;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-soft: rgba(220, 38, 38, 0.18);
+            --input-bg: #1a1d24;
+            --input-readonly: #2a2f3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* =========================================================
+           Top Bar (Matched to 3D Earth View — No Top Nav Links)
+           ========================================================= */
+        .top-bar {
+            background-color: var(--bg-nav);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .back-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background-color: var(--bg-nav);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .back-link:hover {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .page-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-indicator {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .controls-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-pro {
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-nav);
+            color: var(--text-primary);
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-pro:hover {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+
+        /* =========================================================
+           Workspace: Vertical Left Navbar + Form Panel
+           ========================================================= */
+        .workspace {
+            flex: 1;
+            max-width: 1120px;
+            width: 100%;
+            margin: 28px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* Vertical Navbar Card */
+        .vertical-sidebar {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            position: sticky;
+            top: 76px;
+        }
+
+        .user-summary {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 4px 4px 14px 4px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(220, 38, 38, 0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .user-meta {
+            min-width: 0;
+        }
+
+        .user-meta .username {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-meta .email {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .vertical-nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .vertical-nav-item {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 9px 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s ease;
+        }
+
+        .vertical-nav-item i {
+            width: 16px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .vertical-nav-item:hover {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .vertical-nav-item.active {
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Form Container Card */
+        .form-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 24px;
+        }
+
+        .section-box {
+            display: none;
+        }
+
+        .section-box.active {
+            display: block;
+        }
+
+        .section-header {
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-header h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-bottom: 4px;
+        }
+
+        .section-header p {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .field-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-card input[type="text"],
+        .form-card input[type="email"],
+        .form-card input[type="tel"],
+        .form-card input[type="number"],
+        .form-card input[type="date"],
+        .form-card select,
+        .form-card textarea {
+            width: 100%;
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-size: 0.86rem;
+            transition: border-color 0.15s ease;
+        }
+
+        .form-card input:focus,
+        .form-card select:focus,
+        .form-card textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-card input[readonly] {
+            background-color: var(--input-readonly);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .age-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--input-readonly);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-size: 0.86rem;
+            color: var(--text-primary);
+        }
+
+        .age-pill {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent);
+            background-color: var(--accent-soft);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .field-error {
+            font-size: 0.78rem;
+            color: var(--accent);
+        }
+
+        .field-help {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-save {
+            background-color: var(--accent);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 9px 18px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-save:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary-action {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 9px 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-secondary-action:hover {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .alert-banner {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent);
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 0.84rem;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 820px) {
+            .workspace {
+                grid-template-columns: 1fr;
+                margin: 18px auto;
+            }
+            .vertical-sidebar {
+                position: static;
+            }
+            .vertical-nav-list {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+            .vertical-nav-item {
+                width: auto;
+                white-space: nowrap;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar (Exact style of 3D Earth View top bar) -->
+    <div class="top-bar">
+        <div class="brand-section">
+            <a href="{% url 'home' %}" class="back-link" title="Back to Dashboard" aria-label="Back to Dashboard">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </a>
+            <div class="page-title">
+                <span class="brand-indicator"></span>
+                My Profile
+            </div>
+        </div>
+
+        <div class="controls-group">
+            <button id="themeToggle" class="btn-pro btn-icon" type="button" aria-label="Toggle Dark Mode" title="Toggle Theme">
+                <i id="themeIcon" class="fa-regular fa-moon"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Workspace with Vertical Navbar on Left & Form on Right -->
+    <div class="workspace">
+
+        <!-- Vertical Navbar -->
+        <aside class="vertical-sidebar">
+            <div class="user-summary">
+                <div class="user-avatar">
+                    {{ user.username|first|upper }}
+                </div>
+                <div class="user-meta">
+                    <div class="username">{{ user.username }}</div>
+                    <div class="email">{{ user.email|default:"No email" }}</div>
+                </div>
+            </div>
+
+            <nav class="vertical-nav-list" aria-label="Profile sections">
+                <button type="button" class="vertical-nav-item active" data-section="sec-personal">
+                    <i class="fa-regular fa-user"></i>
+                    Personal Info
+                </button>
+                <button type="button" class="vertical-nav-item" data-section="sec-account">
+                    <i class="fa-solid fa-key"></i>
+                    Account Info
+                </button>
+                <button type="button" class="vertical-nav-item" data-section="sec-all">
+                    <i class="fa-solid fa-sliders"></i>
+                    All Fields
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Main Form -->
+        <main>
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-banner">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" class="form-card">
+                {% csrf_token %}
+
+                <!-- Section 1: Personal Info -->
+                <div id="sec-personal" class="section-box active">
+                    <div class="section-header">
+                        <h2>Personal Information</h2>
+                        <p>Set your Date of Birth to automatically calculate your age and update profile details.</p>
+                    </div>
+
+                    <div class="form-grid">
+                        {% for field in form %}
+                            <div class="field-group">
+                                <label class="field-label" for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <span class="field-help">{{ field.help_text }}</span>
+                                {% endif %}
+                                {% if field.errors %}
+                                    <span class="field-error">{{ field.errors }}</span>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <!-- Auto-Calculated Age Field -->
+                        <div class="field-group">
+                            <label class="field-label" for="calculatedAgeDisplay">Calculated Age</label>
+                            <div class="age-box" id="calculatedAgeDisplay">
+                                <span id="ageValueText" style="color: var(--text-muted);">Select Date of Birth</span>
+                                <span class="age-pill" id="ageCategoryBadge" style="display: none;">--</span>
+                            </div>
+                            <input type="hidden" name="calculated_age" id="calculatedAgeInput" value="">
+                            <span class="field-help">Updates automatically when Date of Birth changes.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">
+                            <i class="fa-solid fa-check"></i> Save Profile
+                        </button>
+                        <a href="{% url 'home' %}" class="btn-secondary-action">Cancel</a>
+                    </div>
+                </div>
+
+                <!-- Section 2: Account Info -->
+                <div id="sec-account" class="section-box">
+                    <div class="section-header">
+                        <h2>Account Information</h2>
+                        <p>Read-only account credentials associated with your profile.</p>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="field-group">
+                            <label class="field-label">Username</label>
+                            <input type="text" value="{{ user.username }}" readonly>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label">Email Address</label>
+                            <input type="email" value="{{ user.email }}" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-pro" onclick="switchSection('sec-personal')">
+                            Edit Personal Info
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section 3: All Fields Overview -->
+                <div id="sec-all" class="section-box">
+                    <div class="section-header">
+                        <h2>Account Summary</h2>
+                        <p>Quick check of your account identity and live calculated age.</p>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="field-group">
+                            <label class="field-label">Username</label>
+                            <input type="text" value="{{ user.username }}" readonly>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">Calculated Age</label>
+                            <input type="text" id="summaryAgeInput" value="Not set" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-save" onclick="switchSection('sec-personal')">
+                            Go to Form Fields
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        // Dark / Light Mode Sync with 3D Earth View & Dashboard
+        const themeToggle = document.getElementById("themeToggle");
+        const themeIcon = document.getElementById("themeIcon");
+        const body = document.body;
+
+        if (localStorage.getItem("theme") === "dark") {
+            body.classList.add("dark-mode");
+            themeIcon.classList.replace("fa-moon", "fa-sun");
+        }
+
+        themeToggle.addEventListener("click", () => {
+            if (body.classList.contains("dark-mode")) {
+                body.classList.remove("dark-mode");
+                themeIcon.classList.replace("fa-sun", "fa-moon");
+                localStorage.setItem("theme", "light");
+            } else {
+                body.classList.add("dark-mode");
+                themeIcon.classList.replace("fa-moon", "fa-sun");
+                localStorage.setItem("theme", "dark");
+            }
+        });
+
+        // Vertical Navbar Switching
+        const navItems = document.querySelectorAll(".vertical-nav-item");
+        const sections = document.querySelectorAll(".section-box");
+
+        function switchSection(targetId) {
+            navItems.forEach(item => {
+                item.classList.toggle("active", item.getAttribute("data-section") === targetId);
+            });
+            sections.forEach(sec => {
+                sec.classList.toggle("active", sec.id === targetId);
+            });
+        }
+
+        navItems.forEach(item => {
+            item.addEventListener("click", () => {
+                switchSection(item.getAttribute("data-section"));
+            });
+        });
+
+        // Automatic DOB -> Age Calculation
+        function findDobInput() {
+            return document.querySelector(
+                'input[type="date"], input[name*="dob" i], input[name*="birth" i], input[id*="dob" i], input[id*="birth" i]'
+            );
+        }
+
+        function findAgeField() {
+            return document.querySelector(
+                'input[name="age" i], input[id="id_age"], input[name*="age" i]:not([type="hidden"]), input[id*="age" i]:not([type="hidden"])'
+            );
+        }
+
+        function calculateAgeFromDateString(dateStr) {
+            if (!dateStr) return null;
+
+            const parts = dateStr.split("-");
+            let birthDate;
+
+            if (parts.length === 3 && parts[0].length === 4) {
+                // YYYY-MM-DD from HTML date input
+                birthDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            } else {
+                birthDate = new Date(dateStr);
+            }
+
+            if (Number.isNaN(birthDate.getTime())) return null;
+
+            const today = new Date();
+            if (birthDate > today) return -1; // Future date guard
+
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            const dayDiff = today.getDate() - birthDate.getDate();
+
+            if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+                age--;
+            }
+
+            return Math.max(0, age);
+        }
+
+        function updateAgeDisplay() {
+            const dobInput = findDobInput();
+            const ageInput = findAgeField();
+            const ageValueText = document.getElementById("ageValueText");
+            const ageCategoryBadge = document.getElementById("ageCategoryBadge");
+            const hiddenAgeInput = document.getElementById("calculatedAgeInput");
+            const summaryAgeInput = document.getElementById("summaryAgeInput");
+
+            if (!dobInput) return;
+
+            const age = calculateAgeFromDateString(dobInput.value);
+
+            if (age === null) {
+                ageValueText.textContent = "Select Date of Birth";
+                ageValueText.style.color = "var(--text-muted)";
+                ageCategoryBadge.style.display = "none";
+                hiddenAgeInput.value = "";
+                if (summaryAgeInput) summaryAgeInput.value = "Not set";
+                return;
+            }
+
+            if (age === -1) {
+                ageValueText.textContent = "Invalid future Date of Birth";
+                ageValueText.style.color = "var(--accent)";
+                ageCategoryBadge.style.display = "none";
+                hiddenAgeInput.value = "";
+                if (summaryAgeInput) summaryAgeInput.value = "Invalid DOB";
+                return;
+            }
+
+            const label = `${age} ${age === 1 ? "year" : "years"}`;
+            ageValueText.textContent = label;
+            ageValueText.style.color = "var(--text-primary)";
+            ageValueText.style.fontWeight = "600";
+
+            ageCategoryBadge.style.display = "inline-block";
+            ageCategoryBadge.textContent = age < 18 ? "Minor" : age >= 60 ? "Senior" : "Adult";
+
+            hiddenAgeInput.value = age;
+            if (summaryAgeInput) summaryAgeInput.value = label;
+
+            // If Django form has an actual `age` field, sync it automatically
+            if (ageInput && ageInput !== summaryAgeInput) {
+                ageInput.value = age;
+                ageInput.readOnly = true;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const dobInput = findDobInput();
+            if (dobInput) {
+                if (dobInput.type !== "date") {
+                    dobInput.type = "date";
+                }
+                dobInput.addEventListener("change", updateAgeDisplay);
+                dobInput.addEventListener("input", updateAgeDisplay);
+                updateAgeDisplay();
+            }
+
+            if (document.querySelector(".field-error")) {
+                switchSection("sec-personal");
+            }
+        });
+    </script>
+</body>
+</html>
